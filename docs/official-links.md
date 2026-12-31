@@ -6,6 +6,7 @@
 | 用途 | 公式の案内・本人用の画面 |
 |---|---|
 | GitHub登録・リポジトリ | [登録](https://github.com/signup) / [新規作成](https://github.com/new) |
+| GitHubメールの公開設定（本人） | [メール設定](https://github.com/settings/emails) |
 | GitHub連携・403 | [アプリのアクセス管理](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps) / [本人の設定](https://github.com/settings/installations) / [APIエラー](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api) |
 | GitHub通知 | [公式手順](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications) / [本人の設定](https://github.com/settings/notifications) / [iPhone](https://apps.apple.com/app/github/id1477376905) / [Android](https://play.google.com/store/apps/details?id=com.github.android) |
 | Codexクラウド | [公式ネット接続の説明（旧クラウド）](https://learn.chatgpt.com/docs/cloud/internet-access) |

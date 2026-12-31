@@ -3,7 +3,7 @@
  "title": "ジャムは、多いほど売れる？",
  "set": "shop",
  "bgm": "calm",
- "voice": { "speaker": 13, "name": "青山龍星", "speed": 1.12 },
+ "voice": { "speaker": 8, "name": "春日部つむぎ", "speed": 1.12 },
  "answer": "6種類のほうが売れた",
  "cast": {
   "clerk": { "shirt": "#d64545", "hair": "#2a211d", "style": "bun" },

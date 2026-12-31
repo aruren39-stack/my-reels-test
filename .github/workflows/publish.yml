@@ -21,10 +21,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  demo-reject:
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.comment.author_association == 'OWNER' &&
+      contains(github.event.issue.labels.*.name, 'demo') &&
+      github.event.comment.body == '/reject'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - name: Close demo without publishing
+        run: gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --comment "見本動画の確認操作は成功しました。投稿はしていません。"
+
   publish:
     if: >-
       !github.event.issue.pull_request &&
       github.event.comment.author_association == 'OWNER' &&
+      !contains(github.event.issue.labels.*.name, 'demo') &&
       (contains(github.event.issue.labels.*.name, 'review') ||
        contains(github.event.issue.labels.*.name, 'queued') ||
        contains(github.event.issue.labels.*.name, 'posted') ||

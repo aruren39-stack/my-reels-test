@@ -16,7 +16,7 @@
    python3 pipeline/check_review.py videos/<slug>
    ```
    GitHub Actionsは、PRで本番音声の台本・映像チェックと静止画を生成する。手元に環境があるときは `DRAFT=1` で声なしの下書きも確認できる。自動チェックの失敗は原因を直す。
-7. **完成通知・動画確認** — PRが本人にマージされるとGitHubで動画を生成し、【確認】Issueで動画リンク・チェック結果・出典・制作時間を通知する。GitHubのWatchと通知設定を初回に確認し、AIが頻繁に監視する必要はない。
+7. **完成通知・動画確認** — PRが本人の明示承認を受けてマージされるとGitHubで動画を生成し、【確認】Issueで動画リンク・チェック結果・出典・制作時間を通知する。GitHubのWatchと通知設定を初回に確認し、AIが頻繁に監視する必要はない。
 8. **投稿承認・自動投稿** — 本人が【確認】Issueに `/approve` または `/now` と書いたときだけ投稿する。見本は投稿しない。
 
 ## 試行錯誤型
@@ -27,9 +27,30 @@
 
 ## 映像の見やすさ
 - 伝えたい物を話している瞬間に大きく、中央付近で見せる。背景・脇役・ラベルで主役を隠さない。部品を同時に出しすぎず、重要な比較は寄りのカットを入れる。
+- 1場面に2〜4個を目安として動きを入れる。主役の説明と動きが同じタイミングになるようにする。
 - `focus: "主役のID"` を場面に設定する。試行錯誤型では各場面に必須。他の型でも show / reveal / grid / bars がある場面では指定する（grid は明示ID、棒グラフは bar0 など）。画面上で十分大きく文字に隠れずに見える時間を自動検査する。
 - `cam: {"view":"near","on":"主役のID","zoom":0.8}` のように寄る。zoomは小さいほど近い。 `size` と `at` も調整できる。画面をはみ出さないようにする。
 - 静止画一覧で、スマホで見てもどれを見るべきか分かることを確認。台本が分かりやすくても映像が分かりにくい場合は修正する。
+
+### ローカルの下書きチェック（環境を用意済みの場合のみ）
+
+`<slug>` を動画のフォルダ名に置き換える。通常はGitHub ActionsのPRチェックを使い、ローカル環境がある場合は声なしの下書きも作れる。
+
+```bash
+python3 pipeline/check_script.py videos/<slug>/script.json
+# 承認後は review.json も検査
+python3 pipeline/check_review.py videos/<slug>
+pip install -q budoux==0.7.0 numpy pillow
+cd video3d
+npm ci
+npm i --no-save --silent playwright@1.63.0
+npx playwright install chromium
+DRAFT=1 python3 tts.py <slug>
+python3 check.py <slug>
+node shot.js <slug> sheet
+```
+
+静止画は `videos/<slug>/out/sheet/` に保存される。GitHubのPRで実行するとActionsのArtifactsから確認できる。
 
 ## 台本のコツ
 
