@@ -74,6 +74,19 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
           pip install -q budoux==0.7.0 numpy pillow
           cd video3d && npm ci --silent && npm i --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: 声のエンジンを調べる
+        id: voice
+        run: echo "engine=$(python3 pipeline/voice.py "videos/$SLUG/script.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: steps.voice.outputs.engine == 'sbv2'
+        with:
+          path: .hf
+          key: sbv2-jvnv-M2-jp-${{ hashFiles('pipeline/sbv2_server.py') }}
+      - name: Style-Bert-VITS2 を起動
+        if: steps.voice.outputs.engine == 'sbv2'
+        env:
+          HF_HOME: ${{ github.workspace }}/.hf
+        run: bash pipeline/sbv2_start.sh "$(python3 pipeline/voice.py "videos/$SLUG/script.json" model)"
       - name: VOICEVOX を待つ
         run: for i in $(seq 1 60); do curl -sf localhost:50021/version && exit 0; sleep 2; done; exit 1
       - name: チェックだけ（プルリクエスト）

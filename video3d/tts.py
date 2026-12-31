@@ -1,15 +1,18 @@
-"""台本 → ナレーション（VOICEVOX）と、すべての動き・字幕の時刻。
+"""台本 → ナレーション（VOICEVOX か Style-Bert-VITS2）と、すべての動き・字幕の時刻。
 
 usage: python3 tts.py <slug>     videos/<slug>/script.json → videos/<slug>/out/{vo*.wav, timed.json}
 
 動きの時刻は台本の "on" で決まる:  "on": "ピーナッツ" … その言葉を読み始めた瞬間 / "on": 1.5 … 場面の頭からの秒
 "wait": 0.3 を足すと、その秒数だけ遅らせる。
 """
-import hashlib, json, os, subprocess, sys, urllib.parse, urllib.request
+import base64, hashlib, json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
 import budoux
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+from voice import credit as voice_credit, resolve as voice_resolve
+SBV2 = f"http://127.0.0.1:{os.environ.get('SBV2_PORT', '50022')}/synth"
 URL = os.environ.get("VOICEVOX_URL", "http://localhost:50021")
 _op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 _bx = budoux.load_default_japanese_parser()
@@ -40,11 +43,26 @@ def length(q, speed):
     return t / speed
 
 
-def when(say, idx, spk, speed, dur, total):
+def when(say, idx, spk, speed, dur, total, times=None):
     """say の idx 文字目を読み始める時刻（声の頭から）。前半だけを読ませた長さで測り、全体の長さに合わせる"""
     if idx <= 0:
         return LEAD
+    if times:  # Style-Bert-VITS2 は、実際に読んだ時刻が分かる
+        return min(times[min(idx, len(times) - 1)], dur)
     return LEAD + min(0.98, length(query(say[:idx], spk), speed) / max(total, 1e-6)) * (dur - LEAD)
+
+
+def sbv2(text, v, speed, path):
+    """Style-Bert-VITS2 で読み上げて path に保存し、文字ごとの読み始めの時刻（秒）を返す"""
+    body = {"text": text, "speed": speed, "style": v.get("style", "Neutral"), "style_weight": v.get("style_weight", 1), "seed": v.get("seed", 0)}
+    req = urllib.request.Request(SBV2, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    try:
+        r = json.loads(_op.open(req, timeout=300).read())
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Style-Bert-VITS2 で読み上げられません: {e.read().decode()}")
+    open(path, "wb").write(base64.b64decode(r["wav"]))
+    print(f"    読み: {r['phones']}")
+    return r["times"]
 
 
 def pages(say, maxc=15, answer=None):
@@ -80,7 +98,9 @@ def main(slug):
     os.makedirs(f"{out}/cache", exist_ok=True)
     sp = json.load(open(f"{d}/script.json", encoding="utf-8"))
     cfg = json.load(open(f"{ROOT}/settings.json", encoding="utf-8"))
-    v = {**cfg["voice"], **sp.get("voice", {})}
+    v = voice_resolve(cfg, sp)
+    use_sbv2 = v["engine"] == "sbv2" and not DRAFT
+    spk = v.get("speaker", 0)
     scenes = list(sp["scenes"])
     cit = sp["citation"]
     scenes.append({"id": "cite", "say": cit["say"], "keep": True, **({"yomi": cit["yomi"]} if "yomi" in cit else {})})
@@ -90,18 +110,23 @@ def main(slug):
     for i, s in enumerate(scenes):
         text = s.get("yomi", s["say"])
         speed = s.get("speed", v["speed"])
-        q = query(text, v["speaker"])
-        total = length(q, speed)
-        q.update(speedScale=speed, prePhonemeLength=LEAD * speed, postPhonemeLength=0.08)
-        if s["id"] == "hook":
-            q["intonationScale"] = 1.15
-        key = hashlib.sha256(json.dumps([DRAFT, v["speaker"], q], ensure_ascii=False).encode()).hexdigest()[:24]
-        c = f"{out}/cache/{key}.wav"
-        if not os.path.exists(c):
-            if DRAFT:
-                subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", f"{total + 0.15:.3f}", c], check=True)
-            else:
-                open(c, "wb").write(post(f"/synthesis?speaker={v['speaker']}", json.dumps(q).encode()))
+        times = None
+        if use_sbv2:
+            total, c = 0, f"{out}/cache/sbv2-{i}.wav"
+            times = sbv2(text, v, speed, c)
+        else:
+            q = query(text, spk)
+            total = length(q, speed)
+            q.update(speedScale=speed, prePhonemeLength=LEAD * speed, postPhonemeLength=0.08)
+            if s["id"] == "hook":
+                q["intonationScale"] = 1.15
+            key = hashlib.sha256(json.dumps([DRAFT, spk, q], ensure_ascii=False).encode()).hexdigest()[:24]
+            c = f"{out}/cache/{key}.wav"
+            if not os.path.exists(c):
+                if DRAFT:
+                    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", f"{total + 0.15:.3f}", c], check=True)
+                else:
+                    open(c, "wb").write(post(f"/synthesis?speaker={spk}", json.dumps(q).encode()))
         open(f"{out}/vo{i}.wav", "wb").write(open(c, "rb").read())
         dur = float(subprocess.check_output(["ffprobe", "-v", "0", "-show_entries", "format=duration", "-of", "csv=p=0", c]))
 
@@ -112,13 +137,13 @@ def main(slug):
             if "yomi" in s:
                 k = s["yomi"].find(on)
                 if k >= 0:
-                    return when(s["yomi"], k, v["speaker"], speed, dur, total)
+                    return when(s["yomi"], k, spk, speed, dur, total, times)
                 if j < 0:
                     raise SystemExit(f"場面「{s['id']}」: 言葉「{on}」がナレーションにありません")
                 return LEAD + (dur - LEAD) * j / len(s["say"])
             if j < 0:
                 raise SystemExit(f"場面「{s['id']}」: 言葉「{on}」がナレーションにありません")
-            return when(s["say"], j, v["speaker"], speed, dur, total)
+            return when(s["say"], j, spk, speed, dur, total, times)
 
         acts = [dict(a, t=round(t + at(a.get("on", 0)) + a.get("wait", 0), 3)) for a in s.get("acts", [])]
         ln = dur + s.get("pad", PAD.get(s["id"], 0.2))
@@ -129,7 +154,7 @@ def main(slug):
         def cap_at(j):
             if "yomi" in s:  # 読みを変えた場面は、文字数の割合で合わせる
                 return LEAD + (dur - LEAD) * j / len(s["say"])
-            return when(s["say"], j, v["speaker"], speed, dur, total)
+            return when(s["say"], j, spk, speed, dur, total, times)
 
         caps = [{"t": round(t + cap_at(j), 3), "text": c} for j, c in pages(s["say"], answer=sp.get("answer"))]
         e = {k: x for k, x in s.items() if k != "acts"}
@@ -138,7 +163,7 @@ def main(slug):
         e.update(start=round(t, 3), dur=round(dur, 3), len=round(ln, 3), acts=sorted(acts, key=lambda a: a["t"]), caps=caps)
         timed.append(e)
         t += ln
-    credit = f"VOICEVOX:{v['name']}"
+    credit = voice_credit(v)
     json.dump({"slug": slug, "total": round(t, 3), "credit": credit, "citation": cit, "button": o["button"], "accent": cfg["accent"],
                "bgm": sp.get("bgm", cfg["bgm"]), "cast": sp.get("cast", {}), "set": sp.get("set", "stage"), "answer": sp.get("answer"), "scenes": timed},
               open(f"{out}/timed.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

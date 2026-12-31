@@ -1,0 +1,60 @@
+name: voice-sbv2
+
+# Style-Bert-VITS2 の声の試し聞きと動作確認。
+# Actions → voice-sbv2 → Run workflow で動かすと、実行結果の「Artifacts」に mp3 が置かれる（投稿はしない）
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "モデル名（jvnv-M1-jp / jvnv-M2-jp / jvnv-F1-jp / jvnv-F2-jp）"
+        default: jvnv-M2-jp
+  pull_request:
+    paths: ["pipeline/sbv2*", "pipeline/voice.py", "video3d/tts.py", ".github/workflows/voice-sbv2.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      MODEL: ${{ inputs.model || 'jvnv-M2-jp' }}
+      HF_HOME: ${{ github.workspace }}/.hf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .hf
+          key: sbv2-${{ inputs.model || 'jvnv-M2-jp' }}-${{ hashFiles('pipeline/sbv2_server.py') }}
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && pip install -q budoux==0.7.0
+      - name: Style-Bert-VITS2 を起動
+        run: |
+          printf '%s' "$MODEL" | grep -qE '^jvnv-[FM][12]-jp$' || { echo "モデル名が正しくありません"; exit 1; }
+          bash pipeline/sbv2_start.sh "$MODEL" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 試し聞きを作る
+        run: python3 pipeline/sbv2_samples.py samples | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 台本の読み上げと、動きの時刻を確かめる
+        run: |
+          mkdir -p videos/sbv2-check
+          python3 - <<'P'
+          import json, os
+          s = json.load(open("videos/sample-explain/script.json"))
+          s["voice"] = {"engine": "sbv2", "model": os.environ["MODEL"], "name": os.environ["MODEL"]}
+          json.dump(s, open("videos/sbv2-check/script.json", "w"), ensure_ascii=False)
+          P
+          (cd video3d && python3 tts.py sbv2-check)
+          python3 pipeline/caption.py videos/sbv2-check/script.json /dev/stdout | grep "音声:"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-sbv2
+          path: |
+            samples/*.mp3
+            videos/sbv2-check/out/timed.json
+            videos/sbv2-check/out/vo*.wav
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: 記録（うまくいかないとき）
+        if: failure()
+        run: tail -60 "$RUNNER_TEMP/sbv2/server.log" || true
