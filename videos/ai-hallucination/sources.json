@@ -1,0 +1,32 @@
+[
+  {
+    "claim": "2025年に公開された論文である",
+    "quote": "[Submitted on 4 Sep 2025]",
+    "url": "https://arxiv.org/abs/2509.04664"
+  },
+  {
+    "claim": "AIに誕生日を三回たずねると、三回ともまちがった日付を答えた",
+    "quote": "On three separate attempts, a state-of-the-art open-source language model output three incorrect dates: “03-07”, “15-06”, and “01-01”",
+    "url": "https://arxiv.org/pdf/2509.04664"
+  },
+  {
+    "claim": "正解だけに1点が入り、まちがいと「分かりません」には点が入らない（0か1の採点）",
+    "quote": "a binary 0-1 scheme that awards 1 point for a correct answer and none for blanks or IDKs",
+    "url": "https://arxiv.org/pdf/2509.04664"
+  },
+  {
+    "claim": "AIの力をはかるテストの多くが、0か1の採点である。推測するAIのほうが、正直なAIより点が高くなる",
+    "quote": "Model B will outperform A under 0-1 scoring, the basis of most current benchmarks.",
+    "url": "https://arxiv.org/pdf/2509.04664"
+  },
+  {
+    "claim": "AIはテストで高い点をとれるように最適化され、分からないときは推測したほうが点が上がる",
+    "quote": "language models are optimized to be good test-takers, and guessing when uncertain improves test performance",
+    "url": "https://arxiv.org/pdf/2509.04664"
+  },
+  {
+    "claim": "学習データのまちがいなど、原因はほかにもある",
+    "quote": "often contain numerous factual errors, which may be replicated by base models",
+    "url": "https://arxiv.org/pdf/2509.04664"
+  }
+]

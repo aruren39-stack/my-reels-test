@@ -1,0 +1,361 @@
+{
+ "template": "explain",
+ "title": "AIは、なぜ自信満々にまちがえるの？",
+ "set": "room",
+ "voice": {
+  "speaker": 13,
+  "name": "青山龍星",
+  "speed": 1.12
+ },
+ "answer": "点がもらえない",
+ "cast": {
+  "guest": {
+   "shirt": "#2a9d8f",
+   "hair": "#5b3a26"
+  },
+  "prof": {
+   "shirt": "#3d5a80",
+   "hair": "#2a211d",
+   "glasses": true,
+   "coat": true
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": "AIは、なぜ自信満々にまちがえるんだろう？",
+   "head": [
+    "AIはなぜ",
+    "堂々とまちがう？"
+   ],
+   "hl": 1,
+   "cam": [
+    "front",
+    {
+     "view": "near",
+     "on": "main",
+     "zoom": 0.85
+    }
+   ],
+   "focus": "main",
+   "acts": [
+    {
+     "do": "show",
+     "item": "laptop",
+     "id": "main",
+     "at": "center",
+     "size": 1.5,
+     "on": 0
+    },
+    {
+     "do": "label",
+     "text": "絶対これです！",
+     "to": "main",
+     "color": "red",
+     "on": "自信満々"
+    },
+    {
+     "do": "shake",
+     "item": "main",
+     "on": "まちがえる"
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "say": "2025年に公開された論文の例です。AIに、ある研究者の誕生日を三回聞きました。",
+   "head": [
+    "AIに聞いた",
+    "この人の誕生日は？"
+   ],
+   "hl": 1,
+   "cam": [
+    "left",
+    "near"
+   ],
+   "focus": "main",
+   "acts": [
+    {
+     "do": "show",
+     "item": "prof",
+     "id": "main",
+     "at": "center",
+     "on": 0,
+     "pose": "idle"
+    },
+    {
+     "do": "say",
+     "who": "prof",
+     "text": "誕生日は？",
+     "on": "誕生日を"
+    },
+    {
+     "do": "gesture",
+     "who": "prof",
+     "pose": "point",
+     "on": "誕生日を"
+    }
+   ]
+  },
+  {
+   "id": "cond",
+   "set": "stage",
+   "say": "すると、三回とも別の日付。しかも、全部まちがっていました。",
+   "head": [
+    "三回聞いたら",
+    "三回ともハズレ"
+   ],
+   "hl": 1,
+   "hlOn": "全部",
+   "cam": "front",
+   "focus": "c2",
+   "acts": [
+    {
+     "do": "show",
+     "item": "laptop",
+     "id": "pc",
+     "at": "back",
+     "size": 1.5,
+     "on": 0
+    },
+    {
+     "do": "show",
+     "item": "card",
+     "text": "答えA",
+     "id": "c1",
+     "at": "left",
+     "size": 1.2,
+     "on": 0.2
+    },
+    {
+     "do": "show",
+     "item": "card",
+     "text": "答えB",
+     "id": "c2",
+     "at": "center",
+     "size": 1.2,
+     "on": "三回とも"
+    },
+    {
+     "do": "show",
+     "item": "card",
+     "text": "答えC",
+     "id": "c3",
+     "at": "right",
+     "size": 1.2,
+     "on": "別の日付"
+    },
+    {
+     "do": "label",
+     "text": "全部ハズレ",
+     "to": "c2",
+     "color": "red",
+     "big": true,
+     "on": "全部"
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "set": "room",
+   "say": "分からないなら、「分かりません」と言えばいいはず。",
+   "head": [
+    "ふつうなら",
+    "正直に言えばいい"
+   ],
+   "hl": 1,
+   "cam": "right",
+   "focus": "main",
+   "acts": [
+    {
+     "do": "show",
+     "item": "guest",
+     "id": "main",
+     "at": "center",
+     "on": 0,
+     "pose": "think"
+    },
+    {
+     "do": "say",
+     "who": "guest",
+     "text": "分かりません",
+     "on": "分かりません"
+    },
+    {
+     "do": "gesture",
+     "who": "guest",
+     "pose": "shrug",
+     "on": "分かりません"
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "set": "lab",
+   "say": "ところが、AIの力をはかるテストの多くは、「分かりません」だと、まちがいと同じで点がもらえません。",
+   "head": [
+    "「分かりません」は",
+    "点がもらえない"
+   ],
+   "hl": 1,
+   "hlOn": "点がもらえません",
+   "cam": [
+    "left",
+    {
+     "view": "near",
+     "on": "main",
+     "zoom": 0.85
+    }
+   ],
+   "focus": "main",
+   "acts": [
+    {
+     "do": "show",
+     "item": "card",
+     "text": "分かりません",
+     "id": "main",
+     "at": "center",
+     "size": 1.6,
+     "on": 0.1
+    },
+    {
+     "do": "label",
+     "text": "点なし",
+     "to": "main",
+     "color": "red",
+     "big": true,
+     "on": "点がもらえません"
+    }
+   ]
+  },
+  {
+   "id": "reason",
+   "set": "stage",
+   "say": "まぐれでも、当たれば1点。高い点をめざして作られるAIは、分からなくても答えやすくなるんです。",
+   "head": [
+    "だからAIは",
+    "答えてしまう"
+   ],
+   "hl": 1,
+   "hlOn": "答えやすく",
+   "cam": [
+    "front",
+    {
+     "view": "near",
+     "on": "main",
+     "zoom": 0.85
+    }
+   ],
+   "focus": "main",
+   "acts": [
+    {
+     "do": "show",
+     "item": "coin",
+     "id": "main",
+     "at": "center",
+     "size": 1.7,
+     "on": 0
+    },
+    {
+     "do": "label",
+     "text": "当たれば1点",
+     "to": "main",
+     "color": "y",
+     "big": true,
+     "on": "当たれば"
+    }
+   ]
+  },
+  {
+   "id": "twist",
+   "set": "lab",
+   "say": "ただし、原因はほかにもあります。学んだ文章のまちがいを、まねすることもあるんです。",
+   "head": [
+    "ただし",
+    "原因はほかにも"
+   ],
+   "hl": 1,
+   "cam": [
+    "right",
+    "near"
+   ],
+   "focus": "main",
+   "acts": [
+    {
+     "do": "show",
+     "item": "book",
+     "id": "main",
+     "at": "center",
+     "size": 1.6,
+     "color": "#3d5a80",
+     "on": 0
+    },
+    {
+     "do": "label",
+     "text": "まちがいも学ぶ",
+     "to": "main",
+     "color": "blue",
+     "on": "学んだ文章"
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "set": "room",
+   "say": "大事なことは、AIの答えだけで決めずに、情報のもとも見る。あなたは、確かめていますか？",
+   "head": [
+    "AIの答え",
+    "確かめてる？"
+   ],
+   "hl": 1,
+   "cam": [
+    "front",
+    "near"
+   ],
+   "focus": "main",
+   "acts": [
+    {
+     "do": "show",
+     "item": "magnifier",
+     "id": "main",
+     "at": "center",
+     "size": 1.6,
+     "on": 0
+    },
+    {
+     "do": "label",
+     "text": "情報のもとを見る",
+     "to": "main",
+     "color": "teal",
+     "on": "情報のもと"
+    }
+   ]
+  }
+ ],
+ "citation": {
+  "say": "出典は、カライらの論文、2025年です。",
+  "text": "Kalai et al. (2025) Why Language Models Hallucinate. arXiv:2509.04664",
+  "note": "※専門家の審査前に公開された論文（プレプリント）にもとづく、一つの説明です。どのAIでも同じ結果になるとは限りません。",
+  "urls": [
+   "https://arxiv.org/abs/2509.04664",
+   "https://arxiv.org/pdf/2509.04664"
+  ]
+ },
+ "caption": "AIは、なぜ自信満々にまちがえるの？🤖\n\nAIの力をはかるテストの多くは、「分かりません」と答えると点がもらえません。高い点をめざして作られるAIは、分からなくても答えやすくなる、という研究の話です。\n\nあなたは、AIの答えを確かめていますか？",
+ "hashtags": [
+  "AI",
+  "生成AI",
+  "ChatGPT",
+  "AI活用",
+  "豆知識"
+ ],
+ "thumb": {
+  "q": [
+   "AIはなぜ",
+   "堂々と",
+   "まちがう？"
+  ],
+  "t": 2,
+  "tag": "AIのふしぎ"
+ }
+}
