@@ -1,13 +1,13 @@
 name: voice-sbv2
 
 # Style-Bert-VITS2 の声の試し聞きと動作確認。
-# Actions → voice-sbv2 → Run workflow で動かすと、Releases の「voice-sbv2」に mp3 が置かれる（投稿はしない）
+# Actions → voice-sbv2 → Run workflow で動かすと、Releases の「voice-（モデル名）」に mp3 が置かれる（投稿はしない）
 on:
   workflow_dispatch:
     inputs:
       model:
         description: "モデル名（jvnv-M1-jp / jvnv-M2-jp / jvnv-F1-jp / jvnv-F2-jp）"
-        default: jvnv-M2-jp
+        default: jvnv-M1-jp
   pull_request:
     paths: ["pipeline/sbv2*", "pipeline/voice.py", "video3d/tts.py", ".github/workflows/voice-sbv2.yml"]
 
@@ -23,14 +23,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      MODEL: ${{ inputs.model || 'jvnv-M2-jp' }}
+      MODEL: ${{ inputs.model || 'jvnv-M1-jp' }}
       HF_HOME: ${{ github.workspace }}/.hf
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
           path: .hf
-          key: sbv2-${{ inputs.model || 'jvnv-M2-jp' }}-${{ hashFiles('pipeline/sbv2_server.py') }}
+          key: sbv2-${{ inputs.model || 'jvnv-M1-jp' }}-${{ hashFiles('pipeline/sbv2_server.py') }}
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && pip install -q budoux==0.7.0
       - name: Style-Bert-VITS2 を起動
         run: |
@@ -53,8 +53,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete voice-sbv2 --yes --cleanup-tag 2>/dev/null || true
-          gh release create voice-sbv2 samples/*.mp3 --target main --title "声の試し聞き（$MODEL）" --prerelease \
+          gh release delete "voice-$MODEL" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "voice-$MODEL" samples/*.mp3 --target main --title "声の試し聞き（$MODEL）" --prerelease \
             --notes "Style-Bert-VITS2 $MODEL（JVNVコーパスで学習したモデル / CC BY-SA 4.0）の試し聞きです。投稿はされません。"
       - uses: actions/upload-artifact@v4
         if: always()
