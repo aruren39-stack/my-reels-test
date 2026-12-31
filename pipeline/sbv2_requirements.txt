@@ -2,3 +2,4 @@ style-bert-vits2==2.5.0
 transformers==4.46.3
 numpy==1.26.4
 huggingface_hub==0.26.5
+setuptools==80.9.0

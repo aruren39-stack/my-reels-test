@@ -14,8 +14,8 @@ from style_bert_vits2.nlp import bert_models, clean_text
 from style_bert_vits2.tts_model import TTSModel
 
 MODEL = os.environ.get("SBV2_MODEL", "jvnv-M2-jp")
-REPO, REV = "litagin/style_bert_vits2_jvnv", os.environ.get("SBV2_REV", "main")
-BERT, BERT_REV = "ku-nlp/deberta-v2-large-japanese-char-wwm", os.environ.get("SBV2_BERT_REV", "main")
+REPO, REV = "litagin/style_bert_vits2_jvnv", "205830ca1d49e666ddfbf2a755f0108e9cade4dd"
+BERT, BERT_REV = "ku-nlp/deberta-v2-large-japanese-char-wwm", "547b0e8b044fba3f9b84d0ab9f990440bd130c8b"
 PORT = int(os.environ.get("SBV2_PORT", "50022"))
 
 

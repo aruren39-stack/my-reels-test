@@ -11,6 +11,10 @@ on:
   pull_request:
     paths: ["pipeline/sbv2*", "pipeline/voice.py", "video3d/tts.py", ".github/workflows/voice-sbv2.yml"]
 
+defaults:
+  run:
+    shell: bash
+
 permissions:
   contents: read
 
