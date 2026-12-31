@@ -1,7 +1,7 @@
 name: voice-sbv2
 
 # Style-Bert-VITS2 の声の試し聞きと動作確認。
-# Actions → voice-sbv2 → Run workflow で動かすと、実行結果の「Artifacts」に mp3 が置かれる（投稿はしない）
+# Actions → voice-sbv2 → Run workflow で動かすと、Releases の「voice-sbv2」に mp3 が置かれる（投稿はしない）
 on:
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ defaults:
     shell: bash
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   sample:
@@ -49,6 +49,13 @@ jobs:
           P
           (cd video3d && python3 tts.py sbv2-check)
           python3 pipeline/caption.py videos/sbv2-check/script.json /dev/stdout | grep "音声:"
+      - name: 試し聞きを Releases に置く
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete voice-sbv2 --yes --cleanup-tag 2>/dev/null || true
+          gh release create voice-sbv2 samples/*.mp3 --target main --title "声の試し聞き（$MODEL）" --prerelease \
+            --notes "Style-Bert-VITS2 $MODEL（JVNVコーパスで学習したモデル / CC BY-SA 4.0）の試し聞きです。投稿はされません。"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

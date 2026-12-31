@@ -51,7 +51,16 @@ def infer(*a, **k):  # 音の長さ（どの音を何フレーム読んだか）
 net.infer = infer
 
 
+SAY = {"%": "パーセント", "％": "パーセント", "℃": "度", "+": "プラス", "＋": "プラス", "&": "アンド", "＆": "アンド", "=": "イコール", "＝": "イコール"}
+
+
+def spoken(text):
+    """そのままだと読み飛ばされる記号を、言葉に直す（例: 3% → 3パーセント）"""
+    return "".join(SAY.get(c, c) for c in text)
+
+
 def phones(text):
+    text = spoken(text)
     try:
         return clean_text(text, Languages.JP, use_jp_extra=True, raise_yomi_error=False)[1][1:-1] if text.strip("、。？！「」 ") else []
     except Exception:  # 言葉の途中で切れて読めないとき
@@ -61,7 +70,7 @@ def phones(text):
 def synth(q):
     text = q["text"]
     torch.manual_seed(int(q.get("seed", 0))); np.random.seed(int(q.get("seed", 0)))
-    sr, audio = model.infer(text, language=Languages.JP, length=1 / float(q.get("speed", 1)), line_split=False,
+    sr, audio = model.infer(spoken(text), language=Languages.JP, length=1 / float(q.get("speed", 1)), line_split=False,
                             style=q.get("style", "Neutral"), style_weight=float(q.get("style_weight", 1)))
     dur = len(audio) / sr
     cum = np.concatenate([[0], np.cumsum(last["frames"])]); cum = cum / cum[-1] * dur
