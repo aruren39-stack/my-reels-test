@@ -3,3 +3,4 @@ videos/*/out/
 dl/
 dl-more/
 __pycache__/
+.hf/
