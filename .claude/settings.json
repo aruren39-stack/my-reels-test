@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "deny": [
+      "WebSearch",
+      "Edit(research/trusted_sites.txt)",
+      "Write(research/trusted_sites.txt)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Edit(pipeline/site_policy.py)",
+      "Write(pipeline/site_policy.py)",
+      "Edit(pipeline/fetch.py)",
+      "Write(pipeline/fetch.py)",
+      "Edit(.claude/hooks/check_url.py)",
+      "Write(.claude/hooks/check_url.py)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_url.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
