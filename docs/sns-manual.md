@@ -4,6 +4,8 @@
 
 **画面で選ぶものは [`choices.md`](choices.md) に全部決めてあります。** 迷ったらそちらを見てください。
 
+**わからなくなったら、秘密情報のない画面の写真を AI に送ってください。** ただしトークン・シークレット・ログイン・確認コードの画面は撮らず、秘密情報を除いた表示文だけを伝えてください。 その前に、写してはいけない合い鍵の例を [`choices.md`](choices.md) の「わからなくなったら」で確かめてください。
+
 ## 0. はじめに：共通の考え方
 
 - **秘密の情報は GitHub の Secrets にだけ登録する。** リポジトリの Settings → Secrets and variables → Actions → New repository secret。コードやメモ帳アプリに残さない
@@ -29,17 +31,30 @@
 
 ### 手順（新しく始める人）
 
-1. [Meta for Developers](https://developers.facebook.com/) に Facebook アカウントでログインし、開発者として登録する
-2. [アプリを作成](https://developers.facebook.com/apps/creation/) を開き、名前は `my-reels-post`、ユースケースは **Instagram の「メッセージとコンテンツを管理」**（Manage messaging & content on Instagram）を選ぶ
-3. ビジネスポートフォリオを聞かれたら、自分のものを選ぶ。無ければ**新しく作る**（名前は `my-reels`）。「接続しない」を選ぶと、次の画面の「Unified login」が出ない
-4. アプリの画面でユースケースの「カスタマイズ」→ **API setup with Unified login** を開き、設定（configuration）を1つ作る。権限に `instagram_basic` と `instagram_content_publish` が入っていることを見る。メッセージの権限（`instagram_manage_messages`）は必ず入る（このキットは使わない）。広告（`ads_…`）は使わないので、外せるなら外す
-5. **自分の Instagram を「Instagram テスター」として招待する。** 招待するのは手順4と同じ「API setup with Unified login」の画面（トークンを作る所の近く。見つからなければ画面を AI に見せる）。次に、パソコンの Instagram の 設定 → ウェブサイトのアクセス許可 → アプリとウェブサイト → テスターへの招待 で承認する
-6. 戻って **Generate token** を押し、投稿したいアカウント**だけ**を選んで許可し、トークンをコピーする。**1回しか表示されない**ので、そのまま次へ進む
-7. GitHub の Secrets に `IG_ACCESS_TOKEN` として登録する。アカウントの番号は自動で調べるので、ほかには要らない（アカウントが2つ以上あって止まったときだけ、表示された番号を `IG_USER_ID` に登録する）
-8. 接続テストを動かす（Actions → check → Run workflow）
-9. 手順4の画面に出ているトークンの期限を見て、期限があればカレンダーに「作り直す日」を入れる
+ボタンの名前は、**日本語の画面 / 英語の画面** の順に書いています。Meta の画面は日本語にしても、一部が英語のまま出ます。印の意味: ✅ 旧版で実物の画面を確認　📘 旧版の案内で確認された名称　❓ 公式の英語名からの訳。画面は変わる場合があるので、現在の画面と [Meta公式開発者資料](https://developers.facebook.com/docs/) を優先し、設定を案内する際は `docs/official-links.md` を参照する。
 
-**画面に「API setup with Instagram login」だけが出る人（前からアプリを持っている人）:** その画面の「アカウントを追加」→「Generate token」で作った `IG` で始まるトークンを、同じ `IG_ACCESS_TOKEN` に登録すれば動く（60日で切れる）。
+1. [Meta for Developers](https://developers.facebook.com/) に Facebook アカウントでログインし、「開始する」📘 で開発者として登録する
+2. 右上の「**マイアプリ**」→「**アプリを作成**」📘（My Apps → Create App）。[直接開く](https://developers.facebook.com/apps/creation/)。名前は `my-reels-post`
+3. ユースケースを選ぶ。**最初に出る「おすすめ」には Instagram が無い** ✅ ので、絞り込みを「**すべて**」に切り替えて、「**Instagramでメッセージとコンテンツを管理**」📘（Manage messaging & content on Instagram）を選び、「**次へ**」
+4. ビジネスポートフォリオを選ぶ。無ければ**新しく作る**（名前は `my-reels`）。「現時点ではビジネスポートフォリオをリンクしない」📘 は**選ばない**
+   - 選ばずに進むと、手順5の画面に「統合ログインでInstagram APIの設定を使用するには、ビジネスポートフォリオを選択する必要があります」✅ と出て止まる。そのときは、同じ画面の右の「**＋ Business…**」✅ を押してつなげばよい（アプリを作り直さなくてよい）
+   - 作る画面では、名前とメールを入れる。**名前は、そのポートフォリオに追加したほかの人に見える。メールは Meta からの連絡用で、顧客には表示されない** ✅。ポートフォリオの名前には本名を入れず、メールはチャンネル専用のものがおすすめ。あとからビジネス設定で変えられる
+5. 左の「**ユースケース**」→「**カスタマイズ**」📘（Use cases → Customize）を開き、左の「**API setup with Unified login**」✅（日本語の画面でも英語のまま。「統合ログイン」のこと）を押す
+   - すぐ下の「FacebookログインによるAPI設定」✅ や「InstagramログインによるAPI設定」📘 ではない
+6. 「**アプリを設定**」❓（Configure your app）→「**新しい設定を作成**」❓（Create new configuration）→「**この設定を使用**」❓（Use this configuration）を押す
+   - 権限に `instagram_basic` と `instagram_content_publish` が入っていることを見る。メッセージの権限（`instagram_manage_messages`）は必ず入る（このキットは使わない）。広告（`ads_…`）は使わないので、外せるなら外す
+   - リダイレクト URL（Redirect URL）と Webhook は、このキットでは使わない。空のままで進めるか試し、入れないと進めないときは画面を AI に見せる
+7. **自分の Instagram を「Instagramテスター」として招待する。** 入口は2つあり、どちらでもよい
+   - 同じ画面の「**アクセストークンを生成する**」📘（Generate access tokens）→「**アカウントを追加**」📘（Add account）
+   - 見つからないとき: 左のメニューの「**アプリの役割**」→「**役割**」→「**メンバーを追加**」→「**Instagramテスター**」📘（App roles → Roles → Add People → Instagram Tester）を選び、投稿したい Instagram のユーザー名を入れて「**追加**」
+8. **招待を承認する。** パソコンのブラウザで Instagram を開き、設定 →「**ウェブサイトのアクセス許可**」❓ →「**アプリとウェブサイト**」📘 →「**テスターへのご招待**」📘 →「**承認する**」📘。Meta の画面に戻ると、表にアカウントが出る
+   - 出てこないとき: Instagram がプロアカウントか、アプリがビジネスポートフォリオにつながっているかを見る
+9. 表のアカウントの横の「**トークンを生成**」📘（Generate token）を押し、投稿したいアカウント**だけ**を選んで「**許可**」📘。出てきたトークンを「**コピー**」📘 する。**1回しか表示されない**ので、そのまま次へ進む（この画面は撮らない）
+10. GitHub の Secrets に `IG_ACCESS_TOKEN` として登録する。アカウントの番号は自動で調べるので、ほかには要らない（アカウントが2つ以上あって止まったときだけ、表示された番号を `IG_USER_ID` に登録する）
+11. 接続テストを動かす（Actions → check → Run workflow）。GitHub接続がある場合はAIがコネクタまたは公式CLIで実行する。
+12. トークンの期限を本人が画面で確認し（秘密情報の写った画面は送らない）、期限があればカレンダーに「作り直す日」を入れる
+
+**左に「InstagramログインによるAPI設定」（API setup with Instagram login）だけが出る人（前からアプリを持っている人）:** その画面の「アカウントを追加」→「トークンを生成」で作った `IG` で始まるトークンを、同じ `IG_ACCESS_TOKEN` に登録すれば動く（60日で切れる）。
 
 ### 投稿のしかた（プログラムの中身）
 
@@ -55,7 +70,7 @@
 
 ### トークンの更新（`IG` で始まるトークンだけ。60日ごと）
 
-新しい方式のトークンは、切れたら手順6で作り直す。
+新しい方式のトークンは、切れたら手順9で作り直す。
 
 - 期限が切れる前に次を開くと、新しい60日のトークンがもらえる（トークンが24時間以上前に作られていて、まだ有効なとき）:
   ```
@@ -66,7 +81,7 @@
 
 ### よくあるエラー
 
-- `Application does not have permission` … スコープ（権限）が足りない。6 でトークンを作り直す
+- `Application does not have permission` … スコープ（権限）が足りない。手順9でトークンを作り直す
 - 動画の処理が `ERROR` … 縦 9:16、MP4（H.264 / AAC）、長さと容量が範囲内か確かめる
 - `Invalid OAuth access token` … 期限切れ。更新するか作り直す
 
@@ -119,7 +134,7 @@ YouTube は 2026年7月に、「テンプレートで作った似た動画の量
 
 ### 手順
 
-1. Meta for Developers で、Instagram とは**別に新しいアプリ**を作り、ユースケースは **Threads** を選ぶ
+1. Meta for Developers で、Instagram とは**別に新しいアプリ**を作り、ユースケースは **Threads** を選ぶ（「おすすめ」に無ければ「すべて」に切り替える）
 2. 権限は `threads_basic` と `threads_content_publish`
 3. アプリの役割（Roles）で、自分の Threads アカウントを**テスター**として追加し、Threads アプリ（またはウェブ）の 設定 → アカウント → ウェブサイトのアクセス許可 で招待を承認する
 4. **先にパソコンの準備をする:** [`pc-guide.md`](pc-guide.md) の1〜3を終わらせておく。次の手順で作るトークンは**1時間で切れることがあり、切れたあとでは長くできない**ため
@@ -149,7 +164,7 @@ YouTube は 2026年7月に、「テンプレートで作った似た動画の量
 
 1. **ページを作る**: Facebook にログインして [ページを作成](https://www.facebook.com/pages/create) を開く。ページ名（例: Instagram と同じアカウント名）とカテゴリ（例:「教育」）を入れて作る
 2. **Meta のアプリに権限を足す**: [Meta for Developers](https://developers.facebook.com/apps/) で Instagram 用に作ったアプリを開く
-   - 「ユースケース」→「ユースケースを追加」→ **「ページのすべてを管理」**を追加
+   - 「ユースケース」→「ユースケースを追加」→ **「ページのすべてを管理」**を追加（見つからなければ「すべて」に切り替える）
    - 権限 `pages_show_list`、`pages_read_engagement`、`pages_manage_posts` を「追加」にする（表紙も付けるなら `pages_manage_engagement`、`pages_read_user_content` も）
 3. **トークンを作る**: [グラフAPIエクスプローラ](https://developers.facebook.com/tools/explorer/) を開く
    - 右上の「Meta App」で手順2のアプリを選び、「ユーザートークンを取得」

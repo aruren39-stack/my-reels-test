@@ -44,6 +44,7 @@ jobs:
           body=$(gh issue view "$ISSUE" --json body --jq .body)
           printf '%s' "$body" | grep -qE '<!-- reel: slug=[a-z0-9_-]+ tag=[A-Za-z0-9._-]+ -->' || { echo "#$ISSUE は動画の【確認】Issue ではありません"; exit 1; }
           labels=$(gh issue view "$ISSUE" --json labels --jq '[.labels[].name] | join(",")')
+          case ",$labels," in *,demo,*) echo "見本動画は投稿対象外です"; exit 1 ;; esac
           case ",$labels," in *,queued,*) echo "もうキューに入っています"; exit 0 ;; esac
           again=""; case ",$labels," in *,posted,*) again="（再投稿）" ;; esac
           gh label create queued --color 5319E7 --description "予約投稿の待ち行列" --force
